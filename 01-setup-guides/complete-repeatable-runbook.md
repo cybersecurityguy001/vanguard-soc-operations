@@ -228,3 +228,42 @@ sudo systemctl start suricata
    ```bash
    python3 03-python-soar-automation/alert_enricher.py
    ```
+
+   ---
+
+---
+
+## Phase 9: Windows Active Directory (`vanguard.local`) & Sysmon Endpoint Telemetry
+
+### 1. Promote Windows Server 2022 Domain Controller (`WIN-5TMNTBQP9GI` — `10.20.2.10/24`)
+1. **Assign Static IPv4 & Promote to Active Directory Forest (`vanguard.local`):**
+   ```powershell
+   New-NetIPAddress -InterfaceAlias Ethernet -IPAddress 10.20.2.10 -PrefixLength 24 -DefaultGateway 10.20.2.254
+   Install-WindowsFeature AD-Domain-Services -IncludeManagementTools
+   Install-ADDSForest -DomainName vanguard.local -InstallDns -Force
+   ```
+
+### 2. Join Windows 10 Enterprise Workstation (`win10-ws-01` — `10.20.2.30/24`)
+1. **Configure Static IP, Point DNS to AD DC & Join `vanguard.local`:**
+   ```powershell
+   New-NetIPAddress -InterfaceAlias Ethernet -IPAddress 10.20.2.30 -PrefixLength 24 -DefaultGateway 10.20.2.254
+   Set-DnsClientServerAddress -InterfaceAlias Ethernet -ServerAddresses 10.20.2.10
+   Add-Computer -DomainName vanguard.local -Credential VANGUARD\Administrator -NewName win10-ws-01 -Restart -Force
+   ```
+
+### 3. Deploy Sysmon v15.31 & Wazuh Agent `v4.9.2-1` (Both Windows Endpoints)
+1. **Install Sysmon (`SwiftOnSecurity` XML), Enroll Wazuh Agent (`100.93.207.40`) & Collect `Sysmon/Operational`:**
+   ```powershell
+   C:\Sysmon\Sysmon64.exe -accepteula -i C:\sysmonconfig-export.xml
+   Start-Process msiexec.exe -ArgumentList '/i C:\wazuh-agent-4.9.2-1.msi /q WAZUH_MANAGER="100.93.207.40"' -Wait
+   $c = "C:\Program Files (x86)\ossec-agent\ossec.conf"
+   (Get-Content $c) -replace '</ossec_config>', "<localfile><location>Microsoft-Windows-Sysmon/Operational</location><log_format>eventchannel</log_format></localfile>`n</ossec_config>" | Set-Content \$c
+   Restart-Service WazuhSvc; Get-Service Sysmon64, WazuhSvc
+   ```
+
+### 4. Enable Hybrid Tailscale NAT Routing (`suricata-gw-01`)
+1. **Forward `10.20.2.0/24` Endpoint Telemetry Over `tailscale0`:**
+   ```bash
+   sudo sysctl -w net.ipv4.ip_forward=1
+   sudo iptables -t nat -A POSTROUTING -s 10.20.2.0/24 -o tailscale0 -j MASQUERADE
+   ```

@@ -25,3 +25,10 @@
 
 ### Registered & Active Wazuh Endpoint Agents
 ![Wazuh Active Endpoints](../assets/screenshots/05-wazuh-agents-connected.png)
+
+### Windows Active Directory & Sysmon Endpoint Expansion (`vanguard.local`)
+- **Active Directory Domain Controller (`WIN-5TMNTBQP9GI` / `10.20.2.10`):** Windows Server 2022 Standard (Desktop Experience) promoted to `vanguard.local` (`VANGUARD`), running Sysmon v15.31 (`SwiftOnSecurity` config) and Wazuh Agent `v4.9.2-1` (Agent ID `004`).
+- **Domain-Joined Enterprise Workstation (`win10-ws-01` / `10.20.2.30`):** Windows 10 Enterprise Evaluation joined to `vanguard.local`, running Sysmon v15.31 and Wazuh Agent `v4.9.2-1` (Agent ID `003`).
+- **Hybrid Tailscale NAT Routing (`suricata-gw-01`):** Configured `net.ipv4.ip_forward=1` and `iptables -t nat -A POSTROUTING -s 10.20.2.0/24 -o tailscale0 -j MASQUERADE` so isolated `10.20.2.0/24` Windows endpoints stream `Microsoft-Windows-Sysmon/Operational` eventchannel telemetry to the Cloud Wazuh SIEM (`100.93.207.40`).
+
+![Active Windows & Linux Agents in Wazuh SIEM](../assets/screenshots/15e-case2-wazuh-windows-agents-active.png)
