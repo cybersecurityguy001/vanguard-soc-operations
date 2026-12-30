@@ -267,3 +267,39 @@ sudo systemctl start suricata
    sudo sysctl -w net.ipv4.ip_forward=1
    sudo iptables -t nat -A POSTROUTING -s 10.20.2.0/24 -o tailscale0 -j MASQUERADE
    ```
+### 5. Deploy Custom Wazuh Sysmon Detection Rules & Enable SOAR Ingestion (Codespace)
+1. **Append Custom Sysmon Rules (`100301` Encoded PowerShell & `100302` AD Domain Recon) to `02-detection-rules/wazuh-custom-rules/local_rules.xml` and Deploy:**
+   ```xml
+   <group name="local,sysmon,windows,">
+     <rule id="100301" level="11">
+       <if_group>sysmon_event1</if_group>
+       <field name="win.eventdata.commandLine" type="pcre2">(?i)(powershell|pwsh).*(-enc|-encodedcommand)</field>
+       <description>Sysmon: Obfuscated / Base64-Encoded PowerShell Execution Detected on \$(win.system.computer)</description>
+       <mitre><id>T1059.001</id></mitre>
+     </rule>
+
+     <rule id="100302" level="10">
+       <if_group>sysmon_event1</if_group>
+       <field name="win.eventdata.commandLine" type="pcre2">(?i)(domain admins|enterprise admins|nltest\s+/dclist)</field>
+       <description>Sysmon: Active Directory Privileged Group &amp; Domain Controller Reconnaissance on \$(win.system.computer)</description>
+       <mitre><id>T1087.002</id></mitre>
+     </rule>
+   </group>
+   ```
+   ```bash
+   sed -i 's/"zeek" in groups/"zeek" in groups or "sysmon" in groups/' /workspaces/vanguard-soc-operations/03-python-soar-automation/alert_enricher.py
+   docker cp /workspaces/vanguard-soc-operations/02-detection-rules/wazuh-custom-rules/local_rules.xml single-node-wazuh.manager-1:/var/ossec/etc/rules/local_rules.xml
+   docker restart single-node-wazuh.manager-1
+   ```
+
+### 6. Execute Case 02 Adversary Emulation & Trigger Python SOAR (`KAN-7`)
+1. **Run Benign PowerShell & Active Directory Discovery Commands on `win10-ws-01` (`10.20.2.30`):**
+   ```powershell
+   powershell.exe -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAiAFMAaQBtAHUAbABhAHQAZQBkACAAQwAyACAAUABhAHkAbABvAGEAZAAgAEUAeABlAGMAdQB0AGkAbwBuACAAbwBuACAAdwBpAG4AMQAwAC0AdwBzAC0AMAAxACIA
+   net group "Domain Admins" /domain; nltest /dclist:vanguard.local
+   ```
+2. **Verify Sysmon Alerts (`Rule 100302`) in Wazuh and Run SOAR Triage in Codespace:**
+   ```bash
+   docker exec single-node-wazuh.manager-1 grep -E "100301|100302" /var/ossec/logs/alerts/alerts.json | tail -n 2
+   python3 /workspaces/vanguard-soc-operations/03-python-soar-automation/alert_enricher.py
+   ```
