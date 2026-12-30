@@ -36,3 +36,19 @@
     <mitre><id>T1205</id></mitre>
   </rule>
 </group>
+
+<group name="local,sysmon,windows,">
+  <rule id="100301" level="11">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(powershell|pwsh).*(-enc|-encodedcommand)</field>
+    <description>Sysmon: Obfuscated / Base64-Encoded PowerShell Execution Detected on $(win.system.computer)</description>
+    <mitre><id>T1059.001</id></mitre>
+  </rule>
+
+  <rule id="100302" level="10">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(domain admins|enterprise admins|nltest\s+/dclist)</field>
+    <description>Sysmon: Active Directory Privileged Group &amp; Domain Controller Reconnaissance on $(win.system.computer)</description>
+    <mitre><id>T1087.002</id></mitre>
+  </rule>
+</group>

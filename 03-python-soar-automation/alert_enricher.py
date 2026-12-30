@@ -19,7 +19,7 @@ def fetch_latest_alert():
             alert = json.loads(line)
             rule = alert.get("rule", {})
             groups = rule.get("groups", [])
-            if rule.get("level", 0) >= 8 and ("sshd" in groups or "authentication_failed" in groups or "ids" in groups or "zeek" in groups):
+            if rule.get("level", 0) >= 8 and ("sshd" in groups or "authentication_failed" in groups or "ids" in groups or "zeek" in groups or "sysmon" in groups or "sysmon" in groups):
 
                 return alert
         except json.JSONDecodeError:
