@@ -303,3 +303,21 @@ sudo systemctl start suricata
    docker exec single-node-wazuh.manager-1 grep -E "100301|100302" /var/ossec/logs/alerts/alerts.json | tail -n 2
    python3 /workspaces/vanguard-soc-operations/03-python-soar-automation/alert_enricher.py
    ```
+
+---
+
+## Phase 10: Spear-Phishing Header Forensics & IOC Enrichment (Case 05)
+
+### 1. Prepare Spear-Phishing `.eml` Sample & Python Triage Engine (`Codespace`)
+1. **Verify Sample Email & Parser Script Exist in `03-python-soar-automation/`:**
+   * Sample artifact: `03-python-soar-automation/samples/urgent_wire_invoice.eml` (forged `From` vs. `Reply-To`, failing `SPF`/`DKIM`/`DMARC`, malicious URL `http://vanguard-billing-verify.tk`, and EICAR test attachment `Invoice_INV9042.pdf.exe`).
+   * Triage & enrichment script: `03-python-soar-automation/phishing_triage.py`.
+
+### 2. Execute Email Header Analysis, Threat Intel Enrichment & Jira Escalation (`KAN-8`)
+1. **Run `phishing_triage.py` to Dissect Headers, Query AbuseIPDB & VirusTotal v3, and Provision Jira Ticket:**
+   ```bash
+   cd /workspaces/vanguard-soc-operations
+   python3 03-python-soar-automation/phishing_triage.py
+   ```
+2. **Approve Analyst Containment Gate (`[1]`):**
+   * Select `[1] Quarantine Email, Block Relay IP/Domain & Purge Mailbox` to log `QUARANTINED_AND_IOCS_BLOCKED` on Jira ticket `KAN-8` and archive `03-python-soar-automation/sample-phishing-enrichment.json`.
