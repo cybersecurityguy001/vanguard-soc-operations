@@ -1,0 +1,27 @@
+{
+  "parsed_email": {
+    "from": "Vanguard Treasury & Accounts <accounts@vanguard-corp.com>",
+    "reply_to": "Settlement Desk <settlement-verify@vanguard-billing-verify.tk>",
+    "return_path": "<billing-notice@mail-relay-alerts.xyz>",
+    "to": "finance@vanguard.local",
+    "subject": "[URGENT] Overdue Q4 Wire Settlement #INV-9042 - Immediate Verification Required",
+    "origin_ip": "185.220.101.1",
+    "auth": {
+      "SPF": "FAIL",
+      "DKIM": "FAIL",
+      "DMARC": "FAIL"
+    },
+    "urls": [
+      "http://vanguard-billing-verify.tk"
+    ],
+    "attachment_name": "Invoice_INV9042.pdf.exe",
+    "attachment_sha256": "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f"
+  },
+  "threat_intel": {
+    "ip_abuse_score": "100/100 (DE, ISP: Artikel10 e.V.)",
+    "ip_vt_verdict": "13 malicious / 4 suspicious",
+    "hash_vt_verdict": "66 malicious / 0 suspicious"
+  },
+  "jira_ticket": "https://ogbukachibuike26.atlassian.net/browse/KAN-8",
+  "analyst_decision": "QUARANTINED_AND_IOCS_BLOCKED"
+}

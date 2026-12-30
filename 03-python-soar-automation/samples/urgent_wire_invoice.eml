@@ -1,0 +1,38 @@
+Return-Path: <billing-notice@mail-relay-alerts.xyz>
+Delivered-To: finance@vanguard.local
+Received: from mail.vanguard.local (10.20.2.15) by mx1.vanguard.local with ESMTPS id 9A84F12C; Wed, 30 Dec 2026 09:14:22 +0000
+Received: from unknown (HELO srv-outbound04.mail-relay-alerts.xyz) (185.220.101.1) by mail.vanguard.local with ESMTP; Wed, 30 Dec 2026 09:14:19 +0000
+Authentication-Results: mx1.vanguard.local;
+	spf=fail (mx1.vanguard.local: domain of accounts@vanguard-corp.com does not designate 185.220.101.1 as permitted sender) smtp.mailfrom=billing-notice@mail-relay-alerts.xyz;
+	dkim=fail reason="signature verification failed (bad signature)";
+	dmarc=fail (p=REJECT sp=REJECT dis=NONE) header.from=vanguard-corp.com
+From: "Vanguard Treasury & Accounts" <accounts@vanguard-corp.com>
+Reply-To: "Settlement Desk" <settlement-verify@vanguard-billing-verify.tk>
+To: <finance@vanguard.local>
+Subject: [URGENT] Overdue Q4 Wire Settlement #INV-9042 - Immediate Verification Required
+Date: Wed, 30 Dec 2026 09:14:15 +0000
+Message-ID: <20261230091415.8821@mail-relay-alerts.xyz>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="----=_NextPart_001_9042"
+
+------=_NextPart_001_9042
+Content-Type: text/plain; charset="UTF-8"
+
+Dear Vanguard Finance Team,
+
+Our automated clearing house flagged Wire Settlement #INV-9042 ($48,750.00) as held pending beneficiary re-authentication.
+Please review the attached remittance statement (Invoice_INV9042.pdf.exe) and confirm your corporate portal credentials immediately at:
+http://vanguard-billing-verify.tk
+
+Failure to verify within 2 hours will result in automatic settlement reversal.
+
+Regards,
+Treasury Operations
+------=_NextPart_001_9042
+Content-Type: application/octet-stream; name="Invoice_INV9042.pdf.exe"
+Content-Disposition: attachment; filename="Invoice_INV9042.pdf.exe"
+Content-Transfer-Encoding: base64
+
+WDVPIVAlQEFQWzRcUFpYNTQoUF4pN0NDKTd9JEVJQ0FSLVNUQU5EQVJELUFOVElWSVJVUy1URVNU
+LUZJTEUhJEgrSCo=
+------=_NextPart_001_9042--
